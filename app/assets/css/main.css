@@ -1,0 +1,22 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+@theme {
+  --font-sans: "Hanken Grotesk", sans-serif;
+  --font-cormorant:'Cormorant Garamond', serif;
+}
+
+body {
+    font-family: var(--font-sans);
+}
+
+
+@layer components {
+  .quiz-card-shadow {
+    @apply shadow-[0_20px_50px_rgba(0,0,0,0.1)];
+  }
+  
+  .glass-effect {
+    @apply bg-white/70 backdrop-blur-md border border-white/20;
+  }
+}
