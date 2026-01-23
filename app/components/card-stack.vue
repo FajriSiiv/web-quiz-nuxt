@@ -4,21 +4,28 @@ import { useAudio } from '~/composables/useAudio'
 const quizStore = useQuizStore()
 const { play } = useAudio()
 
-// Fungsi untuk menentukan posisi visual kartu
+const filteredQuestions = computed(() => {
+    return quizStore.questions.filter((q) => q.category === quizStore.categoryQuestioner)
+})
+const quizWithCategoryCurrentIndex = computed(() => {
+    const remaining = quizStore.totalQuestions - quizStore.questionsAnswered
+    const limit = Math.min(3, remaining)
+
+    return filteredQuestions.value.slice(quizStore.currentIndex, quizStore.currentIndex + limit)
+})
+
+
+
 const getStackStyle = (index) => {
     return {
         transform: `translateY(${index * 20}px) scale(${1 - index * 0.08})`,
         zIndex: 10 - index,
         pointerEvents: index === 0 ? 'auto' : 'none',
-        // opacity: 1 - index * 0.3,
-        // Menambahkan blur sedikit untuk kartu belakang agar fokus ke depan
-        // filter: `blur(${index * 1}px)`,
-        // background: 'black'
     }
 }
 
 const onAnswer = (option) => {
-    const isCorrect = option === quizStore.currentStack[0].correctAnswer
+    const isCorrect = option === quizWithCategoryCurrentIndex.value[0].correctAnswer
     // beri sedikit delay agar user bisa melihat feedback (opsional nanti)
     play('sound-click-answer.wav')
     quizStore.answerQuestion(isCorrect)
@@ -34,7 +41,7 @@ const questionInNumber = computed(() => {
 <template>
     <div class="relative w-full max-w-sm mx-auto h-[500px]">
         <TransitionGroup :name="quizStore.questionsAnswered >= quizStore.totalQuestions ? 'fade' : 'stack'">
-            <div v-for="(q, index) in quizStore.currentStack" :key="q.id"
+            <div v-for="(q, index) in quizWithCategoryCurrentIndex" :key="q.id"
                 class="absolute inset-0 transition-all duration-[2s]" :style="getStackStyle(index)">
                 <QuestCard :question="q" :is-top-card="index === 0" @select-answer="onAnswer"
                     :question-number="questionInNumber" />
